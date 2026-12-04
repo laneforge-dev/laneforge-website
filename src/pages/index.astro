@@ -34,6 +34,11 @@ const paletteMetadata = {
   "rose-pine": { name: t("customize.themeRosePine") },
 } as const;
 
+const installPlatforms = [
+  { id: "macos", name: t("install.macos"), label: t("install.macosCommandLabel"), command: t("install.macosCommand") },
+  { id: "windows", name: t("install.windows"), label: t("install.windowsCommandLabel"), command: t("install.windowsCommand") },
+];
+
 const themePresets = [
   { name: t("customize.themeLaneforge"), value: "laneforge" },
   ...paletteIds.map((id) => ({ value: id, ...paletteMetadata[id as keyof typeof paletteMetadata] })),
@@ -272,24 +277,34 @@ const gallerySlides = [
           {t("install.title")}
         </h2>
         <p class="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{t("install.body")}</p>
-        <p class="mt-3 max-w-2xl font-mono text-sm text-primary">{t("install.platforms")}</p>
-        <div class="mt-8 max-w-full overflow-hidden rounded-lg border border-border bg-card">
+        <div class="mt-8 max-w-full overflow-hidden rounded-lg border border-border bg-card" data-platform-picker>
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="font-mono text-xs text-faint">{t("install.commandLabel")}</span>
-              <div class="flex items-center rounded-md border border-border bg-background p-1 text-xs" aria-label={t("install.platformPicker")}>
-                <span class="rounded-sm bg-primary px-3 py-1.5 font-medium text-primary-foreground" aria-current="true">
-                  {t("install.macos")}
-                </span>
-                <span class="px-3 py-1.5 text-faint" aria-disabled="true">
-                  {t("install.windows")} · {t("install.comingSoon")}
-                </span>
-              </div>
+            <div
+              role="tablist"
+              class="flex items-center rounded-md border border-border bg-background p-1 text-xs"
+              aria-label={t("install.platformPicker")}
+            >
+              {
+                installPlatforms.map((platform, index) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`install-tab-${platform.id}`}
+                    aria-controls={`install-panel-${platform.id}`}
+                    aria-selected={index === 0 ? "true" : "false"}
+                    tabindex={index === 0 ? 0 : -1}
+                    data-platform-command={platform.command}
+                    class="rounded-sm px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-primary aria-selected:text-primary-foreground"
+                  >
+                    {platform.name}
+                  </button>
+                ))
+              }
             </div>
             <button
               type="button"
               class="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-xs text-faint transition-colors hover:bg-raised hover:text-foreground"
-              data-copy-command={t("install.command")}
+              data-copy-command={installPlatforms[0].command}
               data-copy-label={t("hero.copy")}
               data-copied-label={t("hero.copied")}
               aria-label={t("hero.copy")}
@@ -301,7 +316,19 @@ const gallerySlides = [
               <span data-copy-text>{t("hero.copy")}</span>
             </button>
           </div>
-          <pre class="max-w-full overflow-x-auto p-5 text-sm leading-7"><code>{t("install.command")}</code></pre>
+          {
+            installPlatforms.map((platform, index) => (
+              <div
+                role="tabpanel"
+                id={`install-panel-${platform.id}`}
+                aria-labelledby={`install-tab-${platform.id}`}
+                hidden={index !== 0}
+              >
+                <p class="px-5 pt-4 font-mono text-xs text-faint">{platform.label}</p>
+                <pre class="max-w-full overflow-x-auto px-5 pt-2 pb-5 text-sm leading-7"><code>{platform.command}</code></pre>
+              </div>
+            ))
+          }
         </div>
       </div>
     </div>
@@ -347,5 +374,40 @@ const gallerySlides = [
         text.textContent = copyLabel;
       }, 2_000);
     });
+  }
+
+  for (const picker of document.querySelectorAll<HTMLElement>("[data-platform-picker]")) {
+    const tabs = [...picker.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const copyButton = picker.querySelector<HTMLButtonElement>("[data-copy-command]");
+
+    const select = (selected: HTMLButtonElement) => {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+        if (panel) panel.hidden = !active;
+      }
+      if (copyButton && selected.dataset.platformCommand) {
+        copyButton.dataset.copyCommand = selected.dataset.platformCommand;
+      }
+    };
+
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const targets: Record<string, number> = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        const target = targets[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        tabs[target].focus();
+        select(tabs[target]);
+      });
+    }
   }
 </script>

@@ -1,4 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const readClipboard = async (page: Page) =>
+  (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
 
 test("home page renders the open-source project overview in English", async ({ page }) => {
   const response = await page.goto("/");
@@ -16,16 +19,37 @@ test("home page renders the open-source project overview in English", async ({ p
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy" }).first().click();
   await expect(page.getByRole("button", { name: "Copied" }).first()).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+  expect(await readClipboard(page)).toBe(
     "git clone https://github.com/laneforge-dev/laneforge.git",
   );
-  await expect(page.getByRole("heading", { level: 2, name: "Build Laneforge for macOS." })).toBeVisible();
-  await expect(page.getByLabel("Installation platform")).toContainText("macOS");
-  await expect(page.getByLabel("Installation platform")).toContainText("Windows · Coming soon");
-  await page.locator("#install").getByRole("button", { name: "Copy" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "git clone https://github.com/laneforge-dev/laneforge.git\ncd laneforge\n./install.sh\nlaneforge",
+  await expect(page.getByRole("heading", { level: 2, name: "Build Laneforge for macOS or Windows." })).toBeVisible();
+  await expect(page.getByText(/coming soon/i)).toHaveCount(0);
+  const install = page.locator("#install");
+  const picker = install.getByRole("tablist", { name: "Installation platform" });
+  const macosTab = picker.getByRole("tab", { name: "macOS" });
+  const windowsTab = picker.getByRole("tab", { name: "Windows" });
+  await expect(macosTab).toHaveAttribute("aria-selected", "true");
+  await expect(install.getByRole("tabpanel", { name: "macOS" })).toContainText("macOS · Terminal · Build from source");
+  await install.getByRole("button", { name: "Copy" }).click();
+  expect(await readClipboard(page)).toBe(
+    "git clone https://github.com/laneforge-dev/laneforge.git\ncd laneforge\n./install.sh",
   );
+  await windowsTab.click();
+  await expect(windowsTab).toHaveAttribute("aria-selected", "true");
+  await expect(macosTab).toHaveAttribute("aria-selected", "false");
+  await expect(install.getByRole("tabpanel", { name: "macOS" })).toBeHidden();
+  const windowsPanel = install.getByRole("tabpanel", { name: "Windows" });
+  await expect(windowsPanel).toContainText("Windows x64 · PowerShell · Build from source");
+  await expect(windowsPanel).toContainText(".\\install.ps1");
+  await install.getByRole("button", { name: /Copy|Copied/ }).click();
+  expect(await readClipboard(page)).toBe(
+    "git clone https://github.com/laneforge-dev/laneforge.git\ncd laneforge\n.\\install.ps1",
+  );
+  await windowsTab.press("ArrowLeft");
+  await expect(macosTab).toBeFocused();
+  await expect(macosTab).toHaveAttribute("aria-selected", "true");
+  await macosTab.press("End");
+  await expect(windowsTab).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("link", { name: "Email us" })).toHaveAttribute("href", "mailto:info@laneforge.dev");
   await expect(page.getByRole("navigation", { name: "Project links" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "A desktop app with a local host. No cloud control plane." })).toBeVisible();
