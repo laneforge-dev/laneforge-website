@@ -354,27 +354,7 @@ const gallerySlides = [
 </Base>
 
 <script>
-  const copyButtons = document.querySelectorAll<HTMLButtonElement>("[data-copy-command]");
-
-  for (const button of copyButtons) {
-    button.addEventListener("click", async () => {
-      const command = button.dataset.copyCommand;
-      const copyLabel = button.dataset.copyLabel;
-      const copiedLabel = button.dataset.copiedLabel;
-      const text = button.querySelector<HTMLElement>("[data-copy-text]");
-
-      if (!command || !copyLabel || !copiedLabel || !text) return;
-
-      await navigator.clipboard.writeText(command);
-      button.setAttribute("aria-label", copiedLabel);
-      text.textContent = copiedLabel;
-
-      window.setTimeout(() => {
-        button.setAttribute("aria-label", copyLabel);
-        text.textContent = copyLabel;
-      }, 2_000);
-    });
-  }
+  import "../scripts/copy-command";
 
   for (const picker of document.querySelectorAll<HTMLElement>("[data-platform-picker]")) {
     const tabs = [...picker.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

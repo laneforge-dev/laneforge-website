@@ -1,0 +1,122 @@
+---
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { toLang, useTranslations } from "../i18n/utils";
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<Base title={t("releases.title")} description={t("releases.description")}>
+  <SiteHeader />
+
+  <section class="border-b border-border">
+    <div class="mx-auto w-full max-w-6xl px-6 py-20 lg:py-24">
+      <div class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-primary">{t("releases.eyebrow")}</p>
+          <h1 class="mt-4 text-balance text-4xl leading-tight font-semibold tracking-[-0.035em] sm:text-5xl">
+            {t("releases.title")}
+          </h1>
+        </div>
+        <p class="max-w-2xl text-lg leading-8 text-muted-foreground">{t("releases.intro")}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex-1">
+    <div data-releases-fallback class="mx-auto w-full max-w-6xl px-6 py-16">
+      <p class="max-w-2xl text-lg leading-8 text-muted-foreground">
+        {t("releases.fallback")}
+        <a href="https://github.com/laneforge-dev/laneforge/releases" class="text-primary hover:underline">
+          {t("releases.fallbackLink")}
+        </a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/copy-command";
+</script>
+
+<style is:global>
+  .release-notes {
+    color: var(--color-muted-foreground);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .release-notes > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .release-notes > :is(h3, h4, h5, h6) {
+    margin-top: 2.5rem;
+    color: var(--color-primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    line-height: 1rem;
+    text-transform: uppercase;
+  }
+
+  .release-notes > :first-child {
+    margin-top: 0;
+  }
+
+  .release-notes > p:first-child {
+    color: var(--color-foreground);
+    font-size: 1.125rem;
+    line-height: 2rem;
+  }
+
+  .release-notes > :is(h3, h4, h5, h6) + * {
+    margin-top: 1rem;
+  }
+
+  .release-notes > ul,
+  .release-notes > ol {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .release-notes > :is(ul, ol) > li {
+    padding: 1rem 0;
+  }
+
+  .release-notes > :is(ul, ol) > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .release-notes strong {
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+
+  .release-notes a {
+    color: var(--color-primary);
+  }
+
+  .release-notes a:hover {
+    text-decoration: underline;
+  }
+
+  .release-notes :not(pre) > code {
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  .release-notes blockquote {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    padding: 1rem 1.25rem;
+  }
+
+  .release-notes .command-card pre {
+    color: var(--color-foreground);
+    line-height: 1.75rem;
+  }
+</style>
