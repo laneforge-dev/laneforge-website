@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4322;
+const releasesPort = 4323;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -11,10 +12,17 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: `pnpm build && pnpm wrangler dev --port ${port}`,
-    port,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `node tests/e2e/fixtures/releases-server.mjs ${releasesPort}`,
+      port: releasesPort,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `pnpm build && pnpm wrangler dev --port ${port} --var RELEASES_API_URL:http://localhost:${releasesPort}/releases`,
+      port,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -13,18 +13,19 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:design": "sh scripts/sync-design.sh --check",
-    "check:guidelines": "laneforge-guidelines src/assets src/components src/i18n src/layouts src/lib src/pages src/styles worker",
+    "check:guidelines": "laneforge-guidelines src/assets src/components src/i18n src/layouts src/lib src/pages src/scripts src/styles worker",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium",
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "marked": "^18.4.0"
   },
   "devDependencies": {
-    "@laneforge/design": "github:laneforge-dev/laneforge-design#v0.3.1",
     "@astrojs/check": "^0.9.12",
+    "@laneforge/design": "github:laneforge-dev/laneforge-design#v0.3.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",

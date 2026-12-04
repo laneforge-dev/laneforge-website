@@ -21,6 +21,7 @@ export const ui = {
     "nav.features": "Features",
     "nav.architecture": "Architecture",
     "nav.install": "Install",
+    "nav.releases": "Releases",
     "nav.github": "GitHub",
     "nav.language": "Language",
     "theme.toggle": "Toggle theme",
@@ -132,6 +133,14 @@ export const ui = {
     "contribute.contact": "Email us",
     "notFound.title": "Page not found",
     "notFound.back": "Back to the homepage",
+    "releases.eyebrow": "Changelog",
+    "releases.title": "Releases",
+    "releases.description": "Release notes for every published Laneforge version.",
+    "releases.intro": "Every published Laneforge version with its release notes, newest first. Notes are written in English.",
+    "releases.prerelease": "Pre-release",
+    "releases.fallback": "Release notes could not be loaded right now.",
+    "releases.fallbackLink": "View all releases on GitHub",
+    "releases.empty": "No releases have been published yet.",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

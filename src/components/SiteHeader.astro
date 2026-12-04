@@ -1,11 +1,14 @@
 ---
 import logoSource from "../design/brand/logo/dark.svg?raw";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { toLang, useTranslations } from "../i18n/utils";
+import { getPathWithoutLocale, toLang, useTranslations } from "../i18n/utils";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const home = getRelativeLocaleUrl(lang, "");
+const releasesUrl = getRelativeLocaleUrl(lang, "releases");
+const isReleases = getPathWithoutLocale(Astro.url.pathname, lang) === "releases";
 const openLogo = logoSource
   .replace(/<rect[^>]*\/>/, "")
   .replaceAll("#F5F0E6", "currentColor")
@@ -14,25 +17,29 @@ const openLogo = logoSource
 
 <header class="sticky top-0 z-50 border-b border-border bg-background">
   <div class="grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr] md:gap-8">
-    <a href={getRelativeLocaleUrl(lang, "")} aria-label={t("brand.homeLabel")} class="shrink-0 text-foreground">
+    <a href={home} aria-label={t("brand.homeLabel")} class="shrink-0 text-foreground">
       <span aria-hidden="true" class="block w-28 [&>svg]:h-auto [&>svg]:w-full sm:w-32" set:html={openLogo} />
     </a>
 
     <nav aria-label={t("nav.primary")} class="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-      <a href="#overview" class="nav-link" data-nav-section="overview">
+      <a href={`${home}#overview`} class="nav-link" data-nav-section="overview">
         {t("nav.overview")}
         <span class="nav-marker" aria-hidden="true"></span>
       </a>
-      <a href="#features" class="nav-link" data-nav-section="features">
+      <a href={`${home}#features`} class="nav-link" data-nav-section="features">
         {t("nav.features")}
         <span class="nav-marker" aria-hidden="true"></span>
       </a>
-      <a href="#architecture" class="nav-link" data-nav-section="architecture">
+      <a href={`${home}#architecture`} class="nav-link" data-nav-section="architecture">
         {t("nav.architecture")}
         <span class="nav-marker" aria-hidden="true"></span>
       </a>
-      <a href="#install" class="nav-link" data-nav-section="install">
+      <a href={`${home}#install`} class="nav-link" data-nav-section="install">
         {t("nav.install")}
+        <span class="nav-marker" aria-hidden="true"></span>
+      </a>
+      <a href={releasesUrl} class="nav-link" data-active={String(isReleases)} aria-current={isReleases ? "page" : undefined}>
+        {t("nav.releases")}
         <span class="nav-marker" aria-hidden="true"></span>
       </a>
     </nav>
