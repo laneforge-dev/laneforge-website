@@ -31,7 +31,7 @@ export const ui = {
     "hero.title": "One local cockpit for Claude Code and Codex.",
     "hero.body": "Run, monitor, and control parallel coding agents across your repositories. Every managed task gets an isolated Git branch and worktree; every session stays visible in one place.",
     "hero.github": "View source on GitHub",
-    "hero.install": "Install on macOS or Windows",
+    "hero.install": "Install",
     "hero.commandLabel": "Clone Laneforge",
     "hero.command": "git clone https://github.com/laneforge-dev/laneforge.git",
     "hero.copy": "Copy",
