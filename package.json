@@ -1,0 +1,35 @@
+{
+  "name": "laneforge-website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:design": "sh scripts/sync-design.sh --check",
+    "check:guidelines": "laneforge-guidelines src/assets src/components src/i18n src/layouts src/lib src/pages src/styles worker",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@laneforge/design": "github:laneforge-dev/laneforge-design#v0.3.1",
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  }
+}

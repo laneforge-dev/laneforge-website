@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "../design/css/index.css";
+@import "../design/css/tailwind.css";
+
+html,
+body {
+  height: auto;
+  overflow: visible;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+[data-theme-icon] {
+  display: none;
+}
+
+:root[data-resolved-theme="dark"] [data-theme-icon="light"],
+:root[data-resolved-theme="light"] [data-theme-icon="dark"] {
+  display: block;
+}
+
+body {
+  font-size: 16px;
+  user-select: auto;
+  cursor: auto;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}

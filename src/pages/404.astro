@@ -1,0 +1,15 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { toLang, useTranslations } from "../i18n/utils";
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<Base title={t("notFound.title")}>
+  <section class="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
+    <h1>{t("notFound.title")}</h1>
+    <a href={getRelativeLocaleUrl(lang, "")} class="text-primary hover:underline">{t("notFound.back")}</a>
+  </section>
+</Base>

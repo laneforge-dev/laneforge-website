@@ -1,0 +1,53 @@
+---
+interface Palette {
+  name: string;
+  value: string;
+}
+
+interface Props {
+  palettes: Palette[];
+  ariaLabel: string;
+}
+
+const { palettes, ariaLabel } = Astro.props;
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-palette-gallery aria-label={ariaLabel}>
+  {palettes.map((palette) => (
+    <article
+      class="palette-preview overflow-hidden rounded-xl border border-border bg-background text-foreground"
+      data-palette={palette.value === "laneforge" ? undefined : palette.value}
+      data-palette-card
+    >
+      <div class="grid h-36 grid-cols-[1.35fr_1fr]" aria-hidden="true">
+        <div class="flex flex-col justify-between bg-background p-4">
+          <div class="flex items-center gap-2">
+            <span class="size-3 rounded-full bg-primary"></span>
+            <span class="h-2 w-14 rounded-full bg-foreground"></span>
+          </div>
+          <div class="grid gap-2">
+            <span class="h-2 w-4/5 rounded-full bg-muted-foreground"></span>
+            <span class="h-2 w-3/5 rounded-full bg-faint"></span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 grid-rows-3">
+          <span class="bg-card"></span>
+          <span class="bg-raised"></span>
+          <span class="bg-primary"></span>
+          <span class="bg-good"></span>
+          <span class="bg-destructive"></span>
+          <span class="bg-info"></span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-4 border-t border-border bg-card px-4 py-3">
+        <h3 class="text-sm font-semibold">{palette.name}</h3>
+        <div class="flex -space-x-1.5" aria-hidden="true">
+          <span class="size-4 rounded-full border-2 border-card bg-primary"></span>
+          <span class="size-4 rounded-full border-2 border-card bg-good"></span>
+          <span class="size-4 rounded-full border-2 border-card bg-destructive"></span>
+          <span class="size-4 rounded-full border-2 border-card bg-info"></span>
+        </div>
+      </div>
+    </article>
+  ))}
+</div>

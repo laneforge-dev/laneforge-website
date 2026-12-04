@@ -1,0 +1,62 @@
+---
+import "../styles/global.css";
+import favicon from "../design/brand/icon/favicon.svg?url";
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { defaultLang, languages, type Lang } from "../i18n/ui";
+import { getPathWithoutLocale, toLang, useTranslations } from "../i18n/utils";
+import { pageTitle } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const { title, description = t("meta.description") } = Astro.props;
+const path = getPathWithoutLocale(Astro.url.pathname, lang);
+const alternates = Object.keys(languages) as Lang[];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        const storageKey = "laneforge.theme";
+        const root = document.documentElement;
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        let theme = systemTheme;
+
+        try {
+          const storedTheme = window.localStorage.getItem(storageKey);
+          if (storedTheme === "light" || storedTheme === "dark") theme = storedTheme;
+        } catch {}
+
+        root.dataset.theme = theme;
+        root.dataset.resolvedTheme = theme;
+      })();
+    </script>
+    <title>{pageTitle(title)}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(lang, path)} />
+    {
+      alternates.length > 1 && (
+        <>
+          {alternates.map((code) => (
+            <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, path)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLang, path)} />
+        </>
+      )
+    }
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-background text-foreground">
+    <main class="flex flex-1 flex-col">
+      <slot />
+    </main>
+  </body>
+</html>

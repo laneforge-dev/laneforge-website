@@ -1,0 +1,37 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { languageCookie, languages, type Lang } from "../i18n/ui";
+import { getPathWithoutLocale, toLang, useTranslations } from "../i18n/utils";
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const path = getPathWithoutLocale(Astro.url.pathname, lang);
+const entries = Object.entries(languages) as [Lang, string][];
+---
+
+{
+  entries.length > 1 && (
+    <nav aria-label={t("nav.language")} class="flex gap-4">
+      {entries.map(([code, label]) => (
+        <a
+          href={getRelativeLocaleUrl(code, path)}
+          hreflang={code}
+          lang={code}
+          data-lang={code}
+          aria-current={code === lang ? "true" : undefined}
+          class:list={["hover:text-foreground", { "text-foreground": code === lang }]}
+        >
+          {label}
+        </a>
+      ))}
+      <script define:vars={{ languageCookie }}>
+        document.currentScript.parentElement.addEventListener("click", (event) => {
+          const link = event.target.closest("a[data-lang]");
+          if (link) {
+            document.cookie = `${languageCookie.name}=${link.dataset.lang}; Path=/; Max-Age=${languageCookie.maxAge}; SameSite=Lax; Secure`;
+          }
+        });
+      </script>
+    </nav>
+  )
+}
