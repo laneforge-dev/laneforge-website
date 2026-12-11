@@ -3,18 +3,18 @@ import Base from "../layouts/Base.astro";
 import ImageCarousel from "../components/ImageCarousel.astro";
 import PaletteGallery from "../components/PaletteGallery.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import attentionQueue from "../assets/attention-queue.png";
-import attentionQueueLight from "../assets/attention-queue-light.png";
-import conflictRadar from "../assets/conflict-radar.png";
-import conflictRadarLight from "../assets/conflict-radar-light.png";
 import costs from "../assets/costs.png";
 import costsLight from "../assets/costs-light.png";
 import diff from "../assets/diff.png";
 import diffLight from "../assets/diff-light.png";
+import needsYou from "../assets/needs-you.png";
+import needsYouLight from "../assets/needs-you-light.png";
 import optimization from "../assets/optimization.png";
 import optimizationLight from "../assets/optimization-light.png";
 import overview from "../assets/overview.png";
 import overviewLight from "../assets/overview-light.png";
+import repositories from "../assets/repositories.png";
+import repositoriesLight from "../assets/repositories-light.png";
 import themeSource from "../design/css/themes.css?raw";
 import { toLang, useTranslations } from "../i18n/utils";
 
@@ -53,18 +53,18 @@ const gallerySlides = [
     caption: t("overview.caption"),
   },
   {
-    images: { light: attentionQueueLight, dark: attentionQueue },
-    alt: t("attention.imageAlt"),
-    label: t("attention.frameLabel"),
-    title: t("gallery.attentionTitle"),
-    caption: t("attention.caption"),
+    images: { light: needsYouLight, dark: needsYou },
+    alt: t("needsYou.imageAlt"),
+    label: t("needsYou.frameLabel"),
+    title: t("gallery.needsYouTitle"),
+    caption: t("needsYou.caption"),
   },
   {
-    images: { light: conflictRadarLight, dark: conflictRadar },
-    alt: t("radar.imageAlt"),
-    label: t("radar.frameLabel"),
-    title: t("gallery.radarTitle"),
-    caption: t("radar.caption"),
+    images: { light: repositoriesLight, dark: repositories },
+    alt: t("repositories.imageAlt"),
+    label: t("repositories.frameLabel"),
+    title: t("gallery.repositoriesTitle"),
+    caption: t("repositories.caption"),
   },
   {
     images: { light: diffLight, dark: diff },
@@ -159,8 +159,8 @@ const gallerySlides = [
         <dd class="mt-1 text-sm">{t("projectFacts.platformValue")}</dd>
       </div>
       <div class="py-5 sm:px-6">
-        <dt class="font-mono text-xs text-faint">{t("projectFacts.agentsLabel")}</dt>
-        <dd class="mt-1 text-sm">{t("projectFacts.agentsValue")}</dd>
+        <dt class="font-mono text-xs text-faint">{t("projectFacts.sessionsLabel")}</dt>
+        <dd class="mt-1 text-sm">{t("projectFacts.sessionsValue")}</dd>
       </div>
       <div class="py-5 sm:pl-6">
         <dt class="font-mono text-xs text-faint">{t("projectFacts.dataLabel")}</dt>

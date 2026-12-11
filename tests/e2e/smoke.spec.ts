@@ -55,11 +55,11 @@ test("home page renders the open-source project overview in English", async ({ p
   await expect(page.getByRole("heading", { level: 2, name: "A desktop app with a local host. No cloud control plane." })).toBeVisible();
   await expect(page.getByRole("img", { name: /Laneforge Cockpit/ })).toBeVisible();
   await page.getByRole("button", { name: "Next screenshot" }).click();
-  await expect(page.getByRole("img", { name: /Laneforge attention queue/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Laneforge Needs you/ })).toBeVisible();
   await page.getByRole("region", { name: "Laneforge screenshots" }).press("ArrowRight");
-  await expect(page.getByRole("img", { name: /Laneforge Conflict Radar/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Laneforge Repositories/ })).toBeVisible();
   await page.getByRole("region", { name: "Laneforge screenshots" }).press("ArrowRight");
-  await expect(page.getByRole("img", { name: /Laneforge diff view/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Laneforge lane diff/ })).toBeVisible();
   await page.getByRole("button", { name: "Next screenshot" }).click();
   await expect(page.getByRole("img", { name: /Laneforge cost dashboard/ })).toBeVisible();
   await page.getByRole("button", { name: "Next screenshot" }).click();
