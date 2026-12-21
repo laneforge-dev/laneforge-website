@@ -1,31 +1,44 @@
-import { defaultLang, languages } from "../src/i18n/ui";
+import { defaultLang, languages } from "../src/i18n/languages";
 import { preferredLang } from "./language";
-import { loadReleases, releasesApiUrl, type Fetcher, type ReleasesCache } from "./releases/github";
+import type { Fetcher, ResponseCache } from "./cache";
+import { documentUrl, documentsBaseUrl, injectDocument, isDocumentId, loadDocument, renderDocument, type DocumentId } from "./docs/documents";
+import { loadReleases, releasesApiUrl } from "./releases/github";
 import { injectReleases, renderReleases } from "./releases/render";
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   RELEASES_API_URL?: string;
+  DOCUMENTS_BASE_URL?: string;
 }
 
 interface Options {
   languages: readonly string[];
   defaultLang: string;
   fetch?: Fetcher;
-  cache?: () => ReleasesCache;
+  cache?: () => ResponseCache;
   now?: () => number;
 }
 
 const vary = "Accept-Language, Cookie";
 
-function defaultCache(): ReleasesCache {
-  return (globalThis as unknown as { caches: { default: ReleasesCache } }).caches.default;
+function defaultCache(): ResponseCache {
+  return (globalThis as unknown as { caches: { default: ResponseCache } }).caches.default;
 }
 
-function releasesLang(pathname: string, languages: readonly string[], defaultLang: string): string | undefined {
-  if (pathname === "/releases") return defaultLang;
-  const lang = /^\/([^/]+)\/releases$/.exec(pathname)?.[1];
-  return lang && lang !== defaultLang && languages.includes(lang) ? lang : undefined;
+function pageRoute(pathname: string, languages: readonly string[], defaultLang: string): { lang: string; slug: string } | undefined {
+  const match = /^(?:\/([^/]+))?\/([^/]+)$/.exec(pathname);
+  if (!match) return undefined;
+  const [, prefix, slug] = match;
+  if (prefix === undefined) return { lang: defaultLang, slug };
+  return prefix !== defaultLang && languages.includes(prefix) ? { lang: prefix, slug } : undefined;
+}
+
+function rewritten(shell: Response, html: string): Response {
+  const headers = new Headers(shell.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return new Response(html, { status: shell.status, headers });
 }
 
 export function createHandler({
@@ -45,12 +58,20 @@ export function createHandler({
       now: now(),
     });
     if (!releases) return shell;
-    const html = injectReleases(await shell.text(), renderReleases(releases, lang));
-    const headers = new Headers(shell.headers);
-    headers.delete("Content-Length");
-    headers.delete("ETag");
-    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-    return new Response(html, { status: shell.status, headers });
+    return rewritten(shell, injectReleases(await shell.text(), renderReleases(releases, lang)));
+  }
+
+  async function documentPage(request: Request, env: Env, id: DocumentId, lang: string): Promise<Response> {
+    const shell = await env.ASSETS.fetch(request);
+    if (!shell.ok) return shell;
+    const markdown = await loadDocument({
+      url: documentUrl(id, env.DOCUMENTS_BASE_URL || documentsBaseUrl),
+      fetch,
+      cache: cache(),
+      now: now(),
+    });
+    if (!markdown) return shell;
+    return rewritten(shell, injectDocument(await shell.text(), renderDocument(markdown, lang)));
   }
 
   return {
@@ -59,8 +80,9 @@ export function createHandler({
       const isRead = request.method === "GET" || request.method === "HEAD";
       const isHome = url.pathname === "/" && isRead;
 
-      const pageLang = isRead ? releasesLang(url.pathname, languages, defaultLang) : undefined;
-      if (pageLang) return releasesPage(request, env, pageLang);
+      const route = isRead ? pageRoute(url.pathname, languages, defaultLang) : undefined;
+      if (route?.slug === "releases") return releasesPage(request, env, route.lang);
+      if (route && isDocumentId(route.slug)) return documentPage(request, env, route.slug, route.lang);
 
       if (isHome) {
         const lang = preferredLang(request, languages, defaultLang);

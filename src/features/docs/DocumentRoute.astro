@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import { pageTitles } from "../../components/shell/navigation";
+import { t, toLang } from "../../i18n";
+import type { DocumentId } from "../../lib/documents";
+import { DocumentPage } from "./DocumentPage";
+import { DocumentSource } from "./DocumentSource";
+import { DocumentFallback } from "./DocumentFallback";
+
+interface Props {
+  id: DocumentId;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const documentHtml = import.meta.env.DEV ? await (await import("../../../worker/docs/dev")).renderDocumentForDev(id, lang) : undefined;
+---
+
+<Base page={id} title={t(pageTitles[id].title, undefined, lang)} subtitle={t(pageTitles[id].subtitle, undefined, lang)}>
+  <DocumentPage id={id} documentHtml={documentHtml}>
+    <DocumentSource client:idle id={id} slot="source" />
+    <DocumentFallback client:idle id={id} />
+  </DocumentPage>
+</Base>
+
+<script>
+  import { bindCopyButtons } from "@/lib/bindCopyButtons";
+
+  bindCopyButtons();
+</script>

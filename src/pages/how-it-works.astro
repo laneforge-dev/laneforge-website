@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import { getImage } from "astro:assets";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import type { ImageMetadata } from "astro";
+import { pageTitles } from "../components/shell/navigation";
+import { t, toLang } from "../i18n";
+import { HowItWorksPage } from "../features/howItWorks/HowItWorksPage";
+import { screenIds, type Screen, type ScreenId, type ScreenImage } from "../features/howItWorks/screenData";
+import diffDark from "../assets/screenshots/diff-dark.png";
+import diffLight from "../assets/screenshots/diff-light.png";
+import homeDark from "../assets/screenshots/home-dark.png";
+import homeLight from "../assets/screenshots/home-light.png";
+import laneChatDark from "../assets/screenshots/lane-chat-dark.png";
+import laneChatLight from "../assets/screenshots/lane-chat-light.png";
+import overlapDark from "../assets/screenshots/overlap-dark.png";
+import overlapLight from "../assets/screenshots/overlap-light.png";
+import tasksDark from "../assets/screenshots/tasks-dark.png";
+import tasksLight from "../assets/screenshots/tasks-light.png";
+
+const lang = toLang(Astro.currentLocale);
+
+const sources: Record<ScreenId, { light: ImageMetadata; dark: ImageMetadata }> = {
+  home: { light: homeLight, dark: homeDark },
+  laneChat: { light: laneChatLight, dark: laneChatDark },
+  tasks: { light: tasksLight, dark: tasksDark },
+  overlap: { light: overlapLight, dark: overlapDark },
+  diff: { light: diffLight, dark: diffDark },
+};
+
+async function optimize(source: ImageMetadata): Promise<ScreenImage> {
+  const image = await getImage({ src: source, widths: [640, 1104, 2208], format: "webp" });
+  return { src: image.src, srcSet: image.srcSet.attribute, width: source.width, height: source.height };
+}
+
+const screens: Screen[] = await Promise.all(
+  screenIds.map(async (id) => ({ id, light: await optimize(sources[id].light), dark: await optimize(sources[id].dark) })),
+);
+---
+
+<Base page="how-it-works" title={t(pageTitles["how-it-works"].title, undefined, lang)} subtitle={t(pageTitles["how-it-works"].subtitle, undefined, lang)}>
+  <HowItWorksPage client:idle screens={screens} localHref={getRelativeLocaleUrl(lang, "local")} installHref={getRelativeLocaleUrl(lang, "install")} />
+</Base>

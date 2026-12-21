@@ -20,7 +20,7 @@ test("releases page lists the GitHub releases and is reachable from the navigati
   await expect(latest.getByRole("heading", { level: 3, name: "Windows" })).toBeVisible();
   await expect(page.getByText("Draft notes")).toHaveCount(0);
 
-  await page.getByRole("link", { name: "v0.1.0-alpha.2" }).focus();
+  await latest.getByRole("link", { name: "v0.1.0-alpha.2", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(latest.getByRole("link", { name: "installer docs" })).toBeFocused();
   await expect(latest.getByRole("link", { name: "installer docs" })).toHaveAttribute(
@@ -37,9 +37,20 @@ test("releases page lists the GitHub releases and is reachable from the navigati
   );
 });
 
-test("section links in the header lead back to the home page", async ({ page }) => {
+test("the versions pane lists every release and marks the one in view", async ({ page }) => {
   await page.goto("/releases");
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Features" }).click();
-  await expect(page).toHaveURL(/\/#features$/);
-  await expect(page.locator("#features")).toBeInViewport();
+  const versions = page.getByRole("navigation", { name: "Versions" });
+  await expect(versions.getByRole("link")).toHaveCount(2);
+  await expect(versions.getByRole("link").first()).toContainText("v0.1.0-alpha.2");
+  await expect(versions.getByRole("link").first()).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("group", { name: "Versions" })).toHaveCount(0);
+
+  const older = versions.getByRole("link", { name: /v0\.1\.0-alpha\.1/ });
+  await expect(older).toHaveAttribute("href", "#release-v0-1-0-alpha-1");
+  await older.click();
+  await expect(page).toHaveURL(/#release-v0-1-0-alpha-1$/);
+  await expect(older).toHaveAttribute("aria-current", "location");
+
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Install" }).click();
+  await expect(page).toHaveURL(/\/install$/);
 });

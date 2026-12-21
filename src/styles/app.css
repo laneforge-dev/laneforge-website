@@ -1,0 +1,93 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../design/css/tailwind.css";
+@import "./motion.css";
+@source "../";
+@source "../../worker";
+
+:root {
+  --page-header-height: 56px;
+  --divider: color-mix(in srgb, var(--line) 55%, transparent);
+  --accent: var(--text);
+  --accent-soft: var(--surface-raised);
+  --accent-ink: var(--text);
+  --on-accent: var(--bg);
+  --focus-ring: var(--accent);
+  --focus-border: color-mix(in oklab, var(--focus-ring) 75%, transparent);
+}
+
+@theme inline {
+  --color-divider: var(--divider);
+}
+
+svg[data-slot="tooltip-trigger"] {
+  pointer-events: auto;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    border: 0 solid;
+    background-color: transparent;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline-color: var(--focus-ring);
+    outline-width: 1px;
+    outline-offset: 1px;
+  }
+}
+
+@layer base {
+  [data-quiet-focus]:focus-visible,
+  :is(main, section, article, [role="region"], [role="main"], [role="dialog"], [role="alertdialog"], h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+}
+
+@custom-variant focus-visible (&:focus-visible:not([data-quiet-focus]));
+
+@utility focus-ring {
+  &:focus-visible:not([data-quiet-focus]) {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible:not([data-quiet-focus]) {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: -1px;
+  }
+}
+
+@utility focus-ring-within {
+  &:has(:focus-visible:not([data-quiet-focus])) {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+@utility focus-room {
+  padding: 2px;
+  margin: -2px;
+}
+
+@utility tooltip-secondary {
+  color: color-mix(in oklab, currentColor 86%, transparent);
+}
+
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}

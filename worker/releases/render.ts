@@ -1,4 +1,4 @@
-import { toLang, useTranslations } from "../../src/i18n/utils";
+import { t, toLang } from "../../src/i18n";
 import { renderNotes, type CopyLabels } from "./notes";
 
 export interface Release {
@@ -11,7 +11,7 @@ export interface Release {
   body: string | null;
 }
 
-const fallbackPattern = /<div data-releases-fallback[^>]*>[\s\S]*?<\/div>/;
+const fallbackPattern = /<section data-releases-fallback[^>]*>[\s\S]*?<\/section>/;
 
 function escapeHtml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -33,30 +33,30 @@ function renderRelease(release: Release, { date, prerelease, labels }: RenderCon
   const publishedAt = release.published_at ?? "";
   const id = `release-${release.tag_name.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   const badge = release.prerelease
-    ? `<span class="mt-4 inline-flex rounded-md border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">${escapeHtml(prerelease)}</span>`
+    ? `<span data-release-badge="" class="inline-flex min-h-5 items-center rounded-md bg-soft px-2 text-[11px] font-medium text-text">${escapeHtml(prerelease)}</span>`
     : "";
-  return `<li class="border-b border-border"><article aria-labelledby="${id}" class="mx-auto grid w-full max-w-6xl gap-8 px-6 py-16 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12 lg:py-20">
-<div class="min-w-0 lg:sticky lg:top-24 lg:self-start">
-<time datetime="${escapeHtml(publishedAt)}" class="font-mono text-xs uppercase tracking-[0.18em] text-primary">${escapeHtml(date.format(new Date(publishedAt)))}</time>
-<h2 id="${id}" class="mt-4 font-mono text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl"><a href="${escapeHtml(release.html_url)}" rel="noopener noreferrer" class="rounded-sm transition-colors hover:text-primary">${escapeHtml(release.tag_name)}</a></h2>
+  return `<li><article aria-labelledby="${id}" data-reveal="" class="grid min-w-0 gap-3">
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5">
+<h2 id="${id}" data-release-version="${escapeHtml(release.tag_name)}" class="font-mono text-[14px] leading-tight font-semibold text-text"><a href="${escapeHtml(release.html_url)}" rel="noopener noreferrer" class="rounded-sm underline-offset-4 hover:underline focus-ring">${escapeHtml(release.tag_name)}</a></h2>
 ${badge}
+<time datetime="${escapeHtml(publishedAt)}" class="ml-auto text-[12px] text-muted-foreground">${escapeHtml(date.format(new Date(publishedAt)))}</time>
 </div>
-<div class="release-notes min-w-0" lang="en">${renderNotes(release.body ?? "", labels)}</div>
+<div class="release-notes min-w-0 rounded-lg bg-raised/60 px-4 py-4" lang="en">${renderNotes(release.body ?? "", labels)}</div>
 </article></li>`;
 }
 
 export function renderReleases(releases: Release[], lang: string): string {
-  const t = useTranslations(toLang(lang));
+  const locale = toLang(lang);
   const list = published(releases);
   if (list.length === 0) {
-    return `<p class="mx-auto w-full max-w-6xl px-6 py-16 text-lg leading-8 text-muted-foreground">${escapeHtml(t("releases.empty"))}</p>`;
+    return `<p class="text-[13px] text-muted-foreground">${escapeHtml(t("releases.empty", undefined, locale))}</p>`;
   }
   const context: RenderContext = {
     date: new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }),
-    prerelease: t("releases.prerelease"),
-    labels: { copy: t("hero.copy"), copied: t("hero.copied") },
+    prerelease: t("releases.prerelease", undefined, locale),
+    labels: { copy: t("copy.copy", undefined, locale), copied: t("copy.copied", undefined, locale) },
   };
-  return `<ol class="flex flex-col">${list.map((release) => renderRelease(release, context)).join("")}</ol>`;
+  return `<ol class="grid gap-8">${list.map((release) => renderRelease(release, context)).join("")}</ol>`;
 }
 
 export function injectReleases(shell: string, content: string): string {

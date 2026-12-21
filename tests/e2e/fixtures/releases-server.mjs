@@ -32,7 +32,17 @@ const releases = [
   },
 ];
 
+const documents = {
+  "/docs/PRIVACY.md": "# Privacy\n\nLaneforge is a local desktop application.\n\n## Data stored locally\n\nEverything lives under `~/.laneforge`.\n",
+  "/docs/CONTRIBUTING.md": "# Contributing\n\nThanks for helping.\n\n## Development setup\n\n```bash\n./install.sh\n```\n",
+};
+
 createServer((request, response) => {
+  const document = documents[request.url ?? ""];
+  if (document) {
+    response.writeHead(200, { "Content-Type": "text/plain" }).end(document);
+    return;
+  }
   if (request.url !== "/releases") {
     response.writeHead(404).end();
     return;

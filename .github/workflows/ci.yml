@@ -23,11 +23,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm check:design
-      - run: pnpm check:guidelines
+      - run: pnpm lint
       - run: pnpm build
-      - run: pnpm test
+      - run: pnpm build-storybook
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4

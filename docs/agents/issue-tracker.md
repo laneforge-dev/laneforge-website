@@ -13,6 +13,6 @@ Issues and specs live in GitHub Issues for `laneforge-dev/laneforge-website`. Us
 
 Use native GitHub sub-issues and blocking relationships when supported. Otherwise put `Part of #<parent>` and `Blocked by: #<number>` in the ticket body. A ticket is ready only when every blocker is closed.
 
-When a skill says “publish to the issue tracker,” create an issue in `laneforge-dev/laneforge-website`. Desktop app issues belong in `laneforge-dev/laneforge`; design token issues in `laneforge-dev/laneforge-design`. Never publish into `mattpocock/skills`.
+When a skill says “publish to the issue tracker,” create an issue in `laneforge-dev/laneforge-website`. Desktop app issues belong in `laneforge-dev/laneforge`. Never publish into `mattpocock/skills`.
 
 Pull requests are not a triage request surface.

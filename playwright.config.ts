@@ -19,7 +19,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: `pnpm build && pnpm wrangler dev --port ${port} --var RELEASES_API_URL:http://localhost:${releasesPort}/releases`,
+      command: `pnpm build && pnpm wrangler dev --port ${port} --var RELEASES_API_URL:http://localhost:${releasesPort}/releases --var DOCUMENTS_BASE_URL:http://localhost:${releasesPort}/docs/`,
       port,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

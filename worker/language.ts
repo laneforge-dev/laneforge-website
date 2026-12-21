@@ -1,4 +1,4 @@
-import { languageCookie } from "../src/i18n/ui";
+import { languageCookie } from "../src/i18n/languages";
 
 const botPattern =
   /bot|crawl|spider|slurp|archiver|facebookexternalhit|embedly|quora link preview|whatsapp|telegram|discord|slack|lighthouse|headless|preview/i;
