@@ -1,0 +1,17 @@
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+.sbdocs {
+  user-select: text;
+}

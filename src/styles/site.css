@@ -1,0 +1,154 @@
+html,
+body {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--page-header-height) + 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer base {
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  pre,
+  blockquote {
+    margin: 0;
+    padding: 0;
+  }
+
+  ul,
+  ol {
+    list-style: none;
+  }
+
+  img,
+  svg {
+    display: block;
+  }
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.6;
+  user-select: text;
+  cursor: auto;
+}
+
+.release-notes {
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.release-notes > * + * {
+  margin-top: 1rem;
+}
+
+.release-notes > :is(h2, h3, h4, h5, h6) {
+  margin-top: 2rem;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.release-notes > :first-child {
+  margin-top: 0;
+}
+
+.release-notes > :is(h2, h3, h4, h5, h6) + * {
+  margin-top: 0.5rem;
+}
+
+.release-notes > :is(ul, ol) {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.release-notes > :is(ul, ol) > li + li {
+  margin-top: 0.375rem;
+}
+
+.release-notes strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.release-notes a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.release-notes a:hover {
+  text-decoration-color: currentColor;
+}
+
+.release-notes :not(pre) > code {
+  color: var(--text);
+  font-size: 0.875em;
+}
+
+.release-notes blockquote {
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  padding: 0.75rem 1rem;
+}
+
+html[data-reveal-ready] [data-reveal] {
+  opacity: 0;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--motion-ease);
+}
+
+:root[data-theme-transition] * {
+  view-transition-name: none !important;
+}
+
+:root[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+}
+
+:root[data-theme-transition]::view-transition-old(root) {
+  z-index: 1;
+  animation: lf-theme-out var(--motion-slow) var(--motion-ease) both;
+}
+
+@keyframes lf-theme-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  html:has([data-release-versions]) {
+    scroll-padding-top: calc(var(--page-header-height) + 84px);
+  }
+}

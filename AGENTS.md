@@ -1,6 +1,6 @@
 # Laneforge website
 
-The marketing site at [laneforge.dev](https://laneforge.dev): Astro (static output), TypeScript strict, Tailwind CSS v4 and a tagged `laneforge-design` snapshot, hosted on Cloudflare Workers static assets with a small language-redirect Worker on `/`.
+The marketing site at [laneforge.dev](https://laneforge.dev): Astro (static output) with React islands, TypeScript strict, Tailwind CSS v4 and the desktop app's design tokens in `src/design/`, hosted on Cloudflare Workers static assets with a small language-redirect Worker on `/`.
 
 ## Essentials
 
@@ -11,7 +11,7 @@ The marketing site at [laneforge.dev](https://laneforge.dev): Astro (static outp
 - Prefix every external shell command with `rtk`; shell builtins are exempt.
 - Commit or push only when the user asks.
 - Use terse output for every response: answer first, omit filler and repetition, and keep every technical fact needed to act. Expand only when the user requests detail. This applies until the user says `normal mode`.
-- Design sync: the tagged `laneforge-design` snapshot lives in `src/design/`; update it only with `rtk sh scripts/sync-design.sh <tag>`. Keep `@laneforge/design` as a tag-pinned dev dependency for the guideline checker.
+- Design and architecture mirror the desktop app (`laneforge-dev/laneforge`, `desktop/ui`): app shell, primitives, composites and motion are copied from there. Read [UI design](docs/agents/ui-design.md) before changing them.
 - Never run `wrangler deploy` locally; the `deploy` job in `.github/workflows/ci.yml` deploys on push to `main` once all checks pass.
 
 ## Verification
@@ -19,11 +19,11 @@ The marketing site at [laneforge.dev](https://laneforge.dev): Astro (static outp
 Run checks relevant to the changed area after each change. Before a requested commit or push, run the full matrix:
 
 - Type and Astro check: `rtk pnpm check`
-- Design version: `rtk pnpm check:design` (fails when the vendored snapshot is behind its latest tag)
-- Design guidelines: `rtk pnpm check:guidelines` (`laneforge-guidelines` from `@laneforge/design`, see its `GUIDELINES.md`)
-- Build: `rtk pnpm build`
-- Unit tests: `rtk pnpm test`
-- E2E smoke tests: `rtk pnpm test:e2e` (requires `rtk pnpm test:e2e:install` once)
+- Lint (import boundaries, no raw controls, no inline copy): `rtk pnpm lint`
+- Build: `rtk pnpm build` and `rtk pnpm build-storybook`
+- Unit and Storybook tests with axe: `rtk pnpm test` (requires `rtk pnpm test:e2e:install` once)
+- E2E smoke and axe tests in light and dark: `rtk pnpm test:e2e`
+- Storybook: `rtk pnpm storybook` (http://localhost:6006)
 - Dev server: `rtk pnpm dev` (http://localhost:4321)
 - Production preview on the Workers runtime: `rtk pnpm build && rtk pnpm wrangler dev` (http://localhost:8787)
 

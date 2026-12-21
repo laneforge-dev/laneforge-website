@@ -22,7 +22,7 @@
   <a href="#license">License</a>
 </p>
 
-This repository contains [laneforge.dev](https://laneforge.dev), the public website for Laneforge. It is an Astro static site styled with Tailwind CSS v4 and a tagged [`laneforge-design`](https://github.com/laneforge-dev/laneforge-design) snapshot, deployed as Cloudflare Workers static assets.
+This repository contains [laneforge.dev](https://laneforge.dev), the public website for Laneforge. It is an Astro static site with React islands, styled with Tailwind CSS v4 and the desktop app's design tokens in `src/design/`, deployed as Cloudflare Workers static assets. Its layout, components and motion mirror the desktop app.
 
 User-facing copy lives in `src/i18n/`. English is the default locale; Astro's i18n routing keeps the site ready for additional languages.
 
@@ -30,10 +30,12 @@ User-facing copy lives in `src/i18n/`. English is the default locale; Astro's i1
 
 | Layer | Technology |
 |---|---|
-| Framework | Astro |
-| Styling | Tailwind CSS v4 and vendored `laneforge-design` |
+| Framework | Astro with React islands |
+| UI | Radix primitives and lucide icons, as in the desktop app |
+| Styling | Tailwind CSS v4 and design tokens in `src/design/` |
 | Language | TypeScript, strict mode |
-| Tests | Vitest and Playwright |
+| Components | Storybook |
+| Tests | Vitest, Storybook tests with axe, and Playwright with axe |
 | Hosting | Cloudflare Workers static assets |
 
 ## Development
@@ -53,15 +55,14 @@ The development server runs on [http://localhost:4321](http://localhost:4321).
 | `pnpm build` | Build the static site into `dist/` |
 | `pnpm preview` | Preview the production build |
 | `pnpm check` | Run Astro and TypeScript diagnostics |
-| `pnpm check:guidelines` | Check the shared Laneforge design guidelines |
-| `pnpm check:design` | Verify the pinned design package is current |
-| `pnpm test` | Run unit tests |
-| `pnpm test:e2e` | Run Playwright smoke tests |
+| `pnpm lint` | Lint import boundaries, raw controls and inline copy |
+| `pnpm storybook` | Start Storybook on port 6006 |
+| `pnpm build-storybook` | Build Storybook into `storybook-static/` |
+| `pnpm test` | Run unit, Worker and Storybook tests |
+| `pnpm test:e2e` | Run Playwright smoke and accessibility tests |
 | `pnpm wrangler dev` | Preview the Workers runtime locally |
 
 Install Playwright's browser once with `pnpm test:e2e:install`.
-
-Design releases are synced explicitly with `sh scripts/sync-design.sh <tag>`; the current tag is recorded in `src/design/VERSION`.
 
 ## Deployment
 
@@ -73,13 +74,19 @@ Cloudflare credentials belong in GitHub Actions secrets, never in the repository
 
 | Path | Contents |
 |---|---|
-| `src/pages/` | Astro routes |
-| `src/components/` | Shared site components |
-| `src/i18n/` | User-facing copy and locale helpers |
+| `src/pages/` | Astro routes that compose features |
+| `src/layouts/` | The page shell |
+| `src/features/` | One folder per page (`overview`, `howItWorks`, `local`, `install`, `releases`, `docs`, `notFound`); features never import each other |
+| `src/components/` | `ui/` primitives, `motion/`, `shell/` (topbar, sidebar, navigation), `settings/`, `lanes/` and shared composites |
+| `src/lib/` | Theme, motion, site links and utilities |
+| `src/i18n/` | `t()` and `messages.en.json` |
+| `src/design/` | Tokens, fonts and brand assets copied from the desktop app |
+| `src/styles/` | App and site styles |
 | `src/assets/` | Product screenshots |
-| `src/styles/` | Site-level styles |
-| `worker/` | Language redirect Worker |
-| `tests/` | Browser smoke tests |
+| `.storybook/` | Storybook config; the sidebar mirrors the site |
+| `eslint/` | Import-boundary lint rule |
+| `worker/` | Worker: language redirect, live releases and project documents from GitHub |
+| `tests/` | Playwright smoke and axe tests |
 
 ## Laneforge repositories
 
@@ -87,7 +94,6 @@ Cloudflare credentials belong in GitHub Actions secrets, never in the repository
 |---|---|
 | [`laneforge`](https://github.com/laneforge-dev/laneforge) | Desktop app, local host, CLI, and agent integrations |
 | **[`laneforge-website`](https://github.com/laneforge-dev/laneforge-website)** | Product website |
-| [`laneforge-design`](https://github.com/laneforge-dev/laneforge-design) | Shared tokens, fonts, brand assets, and design checks |
 
 ## Contributing
 

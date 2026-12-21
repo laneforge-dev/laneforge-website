@@ -1,21 +1,29 @@
 ---
-import "../styles/global.css";
+import "../design/css/tokens.css";
+import "../design/css/themes.css";
+import "../design/css/base.css";
+import "../styles/app.css";
+import "../styles/site.css";
 import favicon from "../design/brand/icon/favicon.svg?url";
-import { getAbsoluteLocaleUrl } from "astro:i18n";
-import { defaultLang, languages, type Lang } from "../i18n/ui";
-import { getPathWithoutLocale, toLang, useTranslations } from "../i18n/utils";
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { sitePages, type PageHrefs, type SitePage } from "../components/shell/navigation";
+import { SiteSidebar } from "../components/shell/SiteSidebar";
+import { SiteTopbar } from "../components/shell/SiteTopbar";
+import { defaultLang, getPathWithoutLocale, languages, t, toLang, type Lang } from "../i18n";
 import { pageTitle } from "../lib/site";
 
 interface Props {
   title?: string;
+  subtitle?: string;
   description?: string;
+  page: SitePage;
 }
 
 const lang = toLang(Astro.currentLocale);
-const t = useTranslations(lang);
-const { title, description = t("meta.description") } = Astro.props;
+const { title, subtitle, description = t("meta.description", undefined, lang), page } = Astro.props;
 const path = getPathWithoutLocale(Astro.url.pathname, lang);
 const alternates = Object.keys(languages) as Lang[];
+const hrefs = Object.fromEntries(sitePages.map((id) => [id, getRelativeLocaleUrl(lang, id === "overview" ? "" : id)])) as PageHrefs;
 ---
 
 <!doctype html>
@@ -25,18 +33,18 @@ const alternates = Object.keys(languages) as Lang[];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
-        const storageKey = "laneforge.theme";
         const root = document.documentElement;
-        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        let theme = systemTheme;
-
+        let mode = "system";
         try {
-          const storedTheme = window.localStorage.getItem(storageKey);
-          if (storedTheme === "light" || storedTheme === "dark") theme = storedTheme;
+          const stored = JSON.parse(window.localStorage.getItem("laneforge.appearance") ?? "null");
+          if (stored && (stored.mode === "light" || stored.mode === "dark")) mode = stored.mode;
         } catch {}
-
+        const theme = mode === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode;
         root.dataset.theme = theme;
         root.dataset.resolvedTheme = theme;
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+          root.setAttribute("data-reveal-ready", "");
+        }
       })();
     </script>
     <title>{pageTitle(title)}</title>
@@ -54,9 +62,18 @@ const alternates = Object.keys(languages) as Lang[];
     }
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
-  <body class="flex min-h-dvh flex-col bg-background text-foreground">
-    <main class="flex flex-1 flex-col">
-      <slot />
-    </main>
+  <body class="flex min-h-dvh flex-col bg-bg text-text">
+    <SiteTopbar client:load hrefs={hrefs} page={page} title={title} subtitle={subtitle} />
+    <div class="flex min-w-0 flex-1">
+      <SiteSidebar client:load hrefs={hrefs} page={page} />
+      <main class="flex min-w-0 flex-1 flex-col">
+        <slot />
+      </main>
+    </div>
+    <script>
+      import { revealOnScroll } from "../lib/motion/scrollReveal";
+
+      revealOnScroll();
+    </script>
   </body>
 </html>

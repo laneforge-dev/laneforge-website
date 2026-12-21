@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createHandler } from "../index";
 
 const shell =
-  '<html><body><h1>Releases</h1><div data-releases-fallback class="x"><p>See <a href="https://github.com/laneforge-dev/laneforge/releases">GitHub</a></p></div></body></html>';
+  '<html><body><h1>Releases</h1><section data-releases-fallback class="x"><div><p>See <a href="https://github.com/laneforge-dev/laneforge/releases">GitHub</a></p></div></section></body></html>';
 
 const releases = [
   {

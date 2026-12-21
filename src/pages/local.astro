@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { pageTitles } from "../components/shell/navigation";
+import { t, toLang } from "../i18n";
+import { LocalPage } from "../features/local/LocalPage";
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+const lang = toLang(Astro.currentLocale);
+---
+
+<Base page="local" title={t(pageTitles["local"].title, undefined, lang)} subtitle={t(pageTitles["local"].subtitle, undefined, lang)}>
+  <LocalPage client:idle privacyHref={getRelativeLocaleUrl(lang, "privacy")} />
+</Base>

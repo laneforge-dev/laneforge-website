@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import { pageTitles } from "../components/shell/navigation";
+import { t, toLang } from "../i18n";
+import { InstallPage } from "../features/install/InstallPage";
+
+const lang = toLang(Astro.currentLocale);
+---
+
+<Base page="install" title={t(pageTitles["install"].title, undefined, lang)} subtitle={t(pageTitles["install"].subtitle, undefined, lang)}>
+  <InstallPage client:idle />
+</Base>

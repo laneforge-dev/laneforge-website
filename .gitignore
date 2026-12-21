@@ -109,3 +109,6 @@ graphify-out/
 # Claude
 .claude/settings.local.json
 .claude/worktrees/
+
+# Storybook
+storybook-static/

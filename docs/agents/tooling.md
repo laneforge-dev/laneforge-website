@@ -17,11 +17,7 @@ Optional large-file helpers:
 
 ## Dev servers
 
-`.claude/launch.json` defines `website` (`pnpm dev`, port 4321) and `website-wrangler` (`pnpm wrangler dev`, port 8787, serves the last `pnpm build`). Start them with the preview tools, not with a shell command.
-
-## Design package
-
-`src/design/VERSION` records the vendored `laneforge-design` release. `scripts/sync-design.sh --check` compares it with the latest tag: a SessionStart hook reports when it is behind, and `.github/workflows/design.yml` fails on push, pull request and every Monday until it is synced. Both skip when GitHub is unreachable. To upgrade, run `rtk sh scripts/sync-design.sh <tag>`, update the tag-pinned `@laneforge/design` dev dependency for the guideline checker, run `rtk pnpm install`, and commit the snapshot separately.
+`.claude/launch.json` defines `website` (`pnpm dev`, port 4321, renders releases from the GitHub API), `website-wrangler` (`pnpm wrangler dev`, port 8787, serves the last `pnpm build`) and `storybook` (`pnpm storybook`, port 6006). Start them with the preview tools, not with a shell command.
 
 ## Skills
 
